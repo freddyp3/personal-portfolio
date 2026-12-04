@@ -74,32 +74,29 @@ const HIDDEN_IDS = new Set([
 export const LAYOUT: Record<string, [number, number]> = {
   home: [0, 0],
   about: [0, -175],
-  ubc: [23, 256],
-  "ai-agents": [-250, -130],
-  aem: [-430, -280],
-  quminex: [-90, -270],
-  scheming: [-310, -400],
-  gitintent: [-140, -380],
-  quad: [-410, 20],
-  "youtube-shorts-ai-copilot": [-480, -160],
-  "machine-learning": [187, -93],
-  "chelsea-fc-play-predictor": [143, -385],
-  "apex-fsd": [372, -274],
-  "vital-sense-radar": [418, -76],
-  "backend-systems": [-79, 110],
-  "email-synced-cashflow-tracker": [-383, 130],
-  ellustros: [-346, 320],
-  teaching: [169, 174],
-  "ubc-computer-science": [373, 71],
-  "under-the-gui-academy": [343, 320],
+  ubc: [0, 230],
+  work: [-220, -110],
+  quminex: [-240, -340],
+  aem: [-440, -250],
+  ellustros: [-450, -90],
+  projects: [220, -110],
+  "email-synced-cashflow-tracker": [90, -330],
+  "youtube-shorts-ai-copilot": [400, -330],
+  "chelsea-fc-play-predictor": [480, -200],
+  "vital-sense-radar": [490, -50],
+  hackathons: [220, 140],
+  quad: [480, 110],
+  "apex-fsd": [460, 280],
+  scheming: [300, 370],
+  gitintent: [110, 380],
+  teaching: [-220, 140],
+  "ubc-computer-science": [-460, 110],
+  "under-the-gui-academy": [-380, 320],
 };
 
 // per-node offsets (layout units) applied after the graph is fitted and
 // centered, so they move just that node without shifting the rest
-export const LAYOUT_NUDGE: Record<string, [number, number]> = {
-  ellustros: [30, -30],
-  "under-the-gui-academy": [-30, -30],
-};
+export const LAYOUT_NUDGE: Record<string, [number, number]> = {};
 
 const existingImages = new Set([
   "/img/aem.png",
@@ -221,8 +218,6 @@ for (const job of careerByTime) {
       highlighted: id === "aem",
     },
     {
-      connected:
-        id === "aem" ? ["machine-learning", "backend-systems"] : undefined,
       resumeSubtitle: `${shortTitle}, ${yearLabel}`,
     },
   );
@@ -392,10 +387,6 @@ for (const p of projects.projects) {
     readMore,
     readMoreLabel,
   };
-  const connected =
-    id === "gitintent" || id === "youtube-shorts-ai-copilot" || id === "quad"
-      ? ["backend-systems"]
-      : undefined;
   addLeaf(
     {
       id,
@@ -412,7 +403,6 @@ for (const p of projects.projects) {
       highlighted: id === "apex-fsd",
     },
     {
-      connected,
       resumeSubtitle: isHackathon ? undefined : p.tags.slice(0, 2).join(", "),
     },
   );
@@ -509,48 +499,40 @@ function buildGraph(): Graph {
   const pathDefs: {
     id: string;
     title: string;
+    subtitle: string;
     body: string;
     childIds: string[];
   }[] = [
     {
-      id: "ai-agents",
-      title: "AI Agents & LLMs",
-      body: "Agents that read, reason and act, and the evals that keep them honest.",
-      childIds: [
-        "quminex",
-        "aem",
-        "scheming",
-        "gitintent",
-        "quad",
-        "youtube-shorts-ai-copilot",
-      ],
+      id: "work",
+      title: "Experience",
+      subtitle: "Internships",
+      body: "Where I've worked, most recent first.",
+      childIds: ["quminex", "aem", "ellustros"],
     },
     {
-      id: "machine-learning",
-      title: "Machine Learning",
-      body: "Models trained on scraped, sensed and simulated data.",
+      id: "projects",
+      title: "Projects",
+      subtitle: "Things I've built",
+      body: "Things I've built on my own time.",
       childIds: [
-        "apex-fsd",
-        "premier-predictor",
+        "email-synced-cashflow-tracker",
+        "youtube-shorts-ai-copilot",
         "chelsea-fc-play-predictor",
-        "minecraft-data-science-project",
         "vital-sense-radar",
       ],
     },
     {
-      id: "backend-systems",
-      title: "Backend Systems",
-      body: "APIs, queues and caches that keep products running.",
-      childIds: [
-        "email-synced-cashflow-tracker",
-        "ellustros",
-        "photo-time-capsule",
-        "java-oop-quiz-application",
-      ],
+      id: "hackathons",
+      title: "Hackathons",
+      subtitle: "Weekend builds",
+      body: "Weekend builds, judged on stage.",
+      childIds: ["quad", "apex-fsd", "scheming", "gitintent"],
     },
     {
       id: "teaching",
       title: "Teaching",
+      subtitle: "TA & instructor",
       body: "Helping other people learn to think like a programmer.",
       childIds: ["ubc-computer-science", "under-the-gui-academy"],
     },
@@ -577,7 +559,7 @@ function buildGraph(): Graph {
       id: def.id,
       type: "path",
       title: def.title,
-      subtitle: "Skill area",
+      subtitle: def.subtitle,
       number: i + 1,
       body: [def.body],
       parentId: "home",
@@ -634,9 +616,9 @@ function buildGraph(): Graph {
       {
         key: "paths",
         icon: "path",
-        title: "Skills",
-        description: "The threads that connect the work.",
-        ids: ["backend-systems", "ai-agents", "machine-learning", "teaching"],
+        title: "Categories",
+        description: "How the map is grouped.",
+        ids: ["work", "projects", "hackathons", "teaching"],
       },
     ],
   };
