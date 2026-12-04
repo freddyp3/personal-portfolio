@@ -512,7 +512,7 @@ function buildGraph(): Graph {
     {
       id: "work",
       title: "Experience",
-      body: "Where I've worked, most recent first.",
+      body: "Internships, most recent first.",
       childIds: ["quminex", "aem", "ellustros"],
     },
     {
@@ -529,7 +529,7 @@ function buildGraph(): Graph {
     {
       id: "hackathons",
       title: "Hackathons",
-      body: "Weekend builds, judged on stage.",
+      body: "Projects built at hackathons.",
       childIds: ["quad", "apex-fsd", "scheming", "gitintent"],
     },
     {
@@ -605,7 +605,7 @@ function buildGraph(): Graph {
         key: "hackathons",
         icon: "hackathon",
         title: "Hackathons",
-        description: "Weekend builds, judged on stage.",
+        description: "Projects built at hackathons.",
         ids: HACKATHON_IDS,
       },
       {
