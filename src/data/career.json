@@ -1,6 +1,22 @@
 {
   "career": [
     {
+      "name": "Quminex",
+      "href": "",
+      "logo": "",
+      "positions": [
+        {
+          "title": "AI Engineer Intern",
+          "start": "Oct 2026",
+          "description": [
+            "Made a mineral exploration startup's PDF cleaning 50x cheaper than a frontier VLM alone with a model cascade that defers from a logistic regression to a small local VLM, the frontier VLM, then a human when confidence is low",
+            "Improved accuracy on merging data tables split across pages from 31% to 87% against Docling's default output",
+            "Prevented data loss by tracing Docling's source code and detaching captions from the images the pipeline removes"
+          ]
+        }
+      ]
+    },
+    {
       "name": "AEM",
       "href": "",
       "logo": "/img/aem.png",
@@ -13,10 +29,9 @@
           "description": [
             "Saved $16K a year with an AI support agent that escalates unresolved tickets to IT via an idempotent webhook",
             "Deployed the support agent on Azure Kubernetes with rolling updates, health probes and graceful shutdown",
-            "Raised auto-resolution from 32% to 43% with a RAG pipeline on Azure using hybrid search over 4,000 pages of company docs, after tracing most escalations to German and acronym-heavy customer questions",
-            "Improved recall@5 from 77% to 87% by fine-tuning a PyTorch reranker on the company's past support tickets",
+            "Raised auto-resolution from 32% to 43% by expanding acronyms and translating German queries before retrieval",
             "Caught a 6-point drop in correct answers from a silent model update with an automated 300-case regression eval",
-            "Reduced monthly budget reporting from 6+ hours to 5 minutes with a LangChain agent that turns NetSuite exports into Excel reports via Microsoft Graph API and sends unsure expenses to finance for human review"
+            "Reduced monthly budget reporting from 6+ hours to 5 minutes with a LangChain agent on NetSuite exports"
           ]
         }
       ]
@@ -32,9 +47,8 @@
           "end": "Mar 2026",
           "description": [
             "Cut failed photo uploads on slow mobile networks by 70% with presigned URLs that send images straight to S3",
-            "Built the chair recommendation system and backend features for a React Native app serving 300+ users",
-            "Shipped backward-compatible PostgreSQL migrations with Alembic so users on older app versions never broke",
-            "Added Pydantic request tests to GitHub Actions so any breaking API change fails the build before it ships"
+            "Built the chair recommendation system and FastAPI REST backend for a React Native app serving 300+ users",
+            "Shipped backward-compatible PostgreSQL migrations with Alembic so users on older app versions never broke"
           ]
         }
       ]
