@@ -77,6 +77,7 @@ export const LAYOUT: Record<string, [number, number]> = {
   ubc: [23, 256],
   "ai-agents": [-250, -130],
   aem: [-430, -280],
+  quminex: [-90, -270],
   scheming: [-310, -400],
   gitintent: [-140, -380],
   quad: [-410, 20],
@@ -163,6 +164,11 @@ const careerPanel: Record<
     location: "Hayward, CA",
     intro:
       "AEM builds weather, wildfire and water monitoring systems for customers and partners like NOAA and the Citizen Weather Observer Program.",
+  },
+  quminex: {
+    location: "Remote",
+    intro:
+      "Quminex is a mineral exploration startup that uses machine learning to turn geological data into models for finding critical mineral deposits.",
   },
   ellustros: {
     location: "The Blue Mountains, ON",
@@ -511,6 +517,7 @@ function buildGraph(): Graph {
       title: "AI Agents & LLMs",
       body: "Agents that read, reason and act, and the evals that keep them honest.",
       childIds: [
+        "quminex",
         "aem",
         "scheming",
         "gitintent",
