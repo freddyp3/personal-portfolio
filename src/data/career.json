@@ -47,7 +47,7 @@
           "end": "Mar 2026",
           "description": [
             "Cut failed photo uploads on slow mobile networks by 70% with presigned URLs that send images straight to S3",
-            "Built the chair recommendation system and FastAPI REST backend for a React Native app serving 300+ users",
+            "Architected a FastAPI recommender for 300+ users where cheap filters cut the chair catalog to 100 candidates before an expensive LambdaMART model ranks them with Bayesian-smoothed reviews weighted by body similarity",
             "Shipped backward-compatible PostgreSQL migrations with Alembic so users on older app versions never broke"
           ]
         }
