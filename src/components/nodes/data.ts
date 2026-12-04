@@ -241,6 +241,13 @@ const projectSubtitles: Record<string, string> = {
   "photo-time-capsule": "Mobile app",
   "minecraft-data-science-project": "Data science",
 };
+// map caption for projects: each one's main stack
+const projectStacks: Record<string, string> = {
+  "email-synced-cashflow-tracker": "Java, Go, Redis",
+  "youtube-shorts-ai-copilot": "Claude API, MCP",
+  "chelsea-fc-play-predictor": "scikit-learn, PostgreSQL",
+  "vital-sense-radar": "ESP32, Wi-Fi CSI",
+};
 // résumé ordering for projects (strongest first)
 const RESUME_PROJECT_IDS = [
   "email-synced-cashflow-tracker",
@@ -280,9 +287,7 @@ for (const p of projects.projects) {
     (l) => l.name === "Devpost" || l.name === "Plume",
   );
   const readMore = WRITE_UPS[id] ?? readMoreLink?.href;
-  const readMoreLabel = WRITE_UPS[id]
-    ? "Full write-up"
-    : readMoreLink?.name;
+  const readMoreLabel = WRITE_UPS[id] ? "Full write-up" : readMoreLink?.name;
   let media: NodeMedia[] | undefined;
   if (id === "email-synced-cashflow-tracker") {
     media = cashflowMedia;
@@ -403,7 +408,9 @@ for (const p of projects.projects) {
       highlighted: id === "apex-fsd",
     },
     {
-      resumeSubtitle: isHackathon ? undefined : p.tags.slice(0, 2).join(", "),
+      resumeSubtitle: isHackathon
+        ? undefined
+        : (projectStacks[id] ?? p.tags.slice(0, 2).join(", ")),
     },
   );
   if (!isHackathon) PROJECT_IDS.push(id);
@@ -499,21 +506,18 @@ function buildGraph(): Graph {
   const pathDefs: {
     id: string;
     title: string;
-    subtitle: string;
     body: string;
     childIds: string[];
   }[] = [
     {
       id: "work",
       title: "Experience",
-      subtitle: "Internships",
       body: "Where I've worked, most recent first.",
       childIds: ["quminex", "aem", "ellustros"],
     },
     {
       id: "projects",
       title: "Projects",
-      subtitle: "Things I've built",
       body: "Things I've built on my own time.",
       childIds: [
         "email-synced-cashflow-tracker",
@@ -525,14 +529,12 @@ function buildGraph(): Graph {
     {
       id: "hackathons",
       title: "Hackathons",
-      subtitle: "Weekend builds",
       body: "Weekend builds, judged on stage.",
       childIds: ["quad", "apex-fsd", "scheming", "gitintent"],
     },
     {
       id: "teaching",
       title: "Teaching",
-      subtitle: "TA & instructor",
       body: "Helping other people learn to think like a programmer.",
       childIds: ["ubc-computer-science", "under-the-gui-academy"],
     },
@@ -559,7 +561,7 @@ function buildGraph(): Graph {
       id: def.id,
       type: "path",
       title: def.title,
-      subtitle: def.subtitle,
+      subtitle: "",
       number: i + 1,
       body: [def.body],
       parentId: "home",
