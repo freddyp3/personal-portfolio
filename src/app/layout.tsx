@@ -8,7 +8,7 @@ const geist = GeistSans;
 export const metadata: Metadata = {
   title: { default: "Fredrik Pettit", template: "%s | Fredrik Pettit" },
   description:
-    "Fredrik Pettit studies computer science at the University of British Columbia and builds AI agents, machine learning systems and backend services.",
+    "Fredrik Pettit — computer science student at the University of British Columbia.",
   openGraph: {
     type: "website",
     siteName: "Fredrik Pettit",

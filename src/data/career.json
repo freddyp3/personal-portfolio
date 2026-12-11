@@ -6,7 +6,7 @@
       "logo": "",
       "positions": [
         {
-          "title": "AI Engineer Intern",
+          "title": "AI Software Engineer",
           "start": "Oct 2026",
           "description": [
             "Made a mineral exploration startup's PDF cleaning 50x cheaper than a frontier VLM alone with a model cascade that defers from a logistic regression to a small local VLM, the frontier VLM, then a human when confidence is low",
@@ -42,7 +42,7 @@
       "logo": "/img/ellustros.png",
       "positions": [
         {
-          "title": "Software Engineering Intern",
+          "title": "Software Engineer Intern",
           "start": "Jan 2026",
           "end": "Mar 2026",
           "description": [
@@ -75,7 +75,7 @@
         {
           "title": "Coding Instructor",
           "start": "Aug 2023",
-          "end": "December 2025",
+          "end": "Dec 2025",
           "description": [
             "Taught 30+ students how to build 2D & 3D games with Unity and PixelPad, adapting lessons to different skill levels to strengthen computational thinking and core programming skills.",
             "Led teams of 4 to SFU Canadian Coding League Regionals"

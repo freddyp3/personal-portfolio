@@ -86,7 +86,7 @@ export default function ContactCard() {
           </div>
 
           <p className={styles.intro}>
-            Reach out about internships, projects, or anything on this site.
+            Say hi, or reach out about work or projects.
           </p>
 
           <div className={styles.section}>

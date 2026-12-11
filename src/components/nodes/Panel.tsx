@@ -272,9 +272,7 @@ export default function Panel({
       title: "Index",
       content: (
         <p>
-          Fredrik Pettit studies computer science at the University of British
-          Columbia and builds AI agents, machine learning systems and backend
-          services.{" "}
+          A map of places I&apos;ve worked and things I&apos;ve built.{" "}
           <a
             href="?node=about"
             onClick={(e) => {
@@ -468,7 +466,7 @@ function buildPageTabs(
     tabs.push({
       key: "details",
       icon: "details",
-      title: node.type === "experience" ? "What I did" : "Details",
+      title: "Details",
       content: (
         <ul className={`${styles.list} ${styles.tabMetadata}`}>
           {node.bullets.map((b, i) => (

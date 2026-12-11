@@ -151,26 +151,38 @@ const careerIdMap: Record<string, string> = {
 const careerTitleMap: Record<string, string> = {
   "UBC Department of Computer Science": "UBC Computer Science",
 };
-// open-page extras: full company name, location and a one-line intro
+// open-page extras: full company name, location, what the company does, and a brief note on what I worked on
 const careerPanel: Record<
   string,
-  { title?: string; location: string; intro: string }
+  { title?: string; location: string; intro: string; work: string }
 > = {
+  quminex: {
+    location: "Remote",
+    intro:
+      "Mineral exploration startup using ML on geological data to find critical mineral deposits.",
+    work: "Worked on document pipelines, vision model cascades, and internal search.",
+  },
   aem: {
     title: "Advanced Environmental Monitoring (AEM)",
     location: "Hayward, CA",
     intro:
-      "AEM builds weather, wildfire and water monitoring systems for customers and partners like NOAA and the Citizen Weather Observer Program.",
-  },
-  quminex: {
-    location: "Remote",
-    intro:
-      "Quminex is a mineral exploration startup that uses machine learning to turn geological data into models for finding critical mineral deposits.",
+      "Builds weather, wildfire, and water monitoring systems for partners like NOAA.",
+    work: "Worked on internal AI support agents, search, and finance automation.",
   },
   ellustros: {
     location: "The Blue Mountains, ON",
-    intro:
-      "ELLUSTRÖS makes smart chairs that adjust to your body from a single photo.",
+    intro: "Makes smart chairs that adjust to your body from a single photo.",
+    work: "Worked on the recommendations backend, mobile photo uploads, and database migrations.",
+  },
+  "ubc-computer-science": {
+    location: "Vancouver, BC",
+    intro: "Computer science department at the University of British Columbia.",
+    work: "TA for Software Engineering (CPSC 310) and Systematic Program Design (CPSC 110).",
+  },
+  "under-the-gui-academy": {
+    location: "Vancouver, BC",
+    intro: "Youth coding and game development school.",
+    work: "Taught game dev in Unity and PixelPad and coached teams for the Canadian Coding League.",
   },
 };
 const EXPERIENCE_IDS: string[] = [];
@@ -208,9 +220,8 @@ for (const job of careerByTime) {
       ...(panel && {
         panelTitle: panel.title,
         panelSubtitle: `${pos.title} · ${panel.location} · ${pos.start} – ${pos.end ?? "Present"}`,
-        body: [panel.intro],
+        body: [panel.intro, panel.work],
       }),
-      bullets: pos.description,
       links:
         job.href && id !== "ubc-computer-science"
           ? [{ name: job.name, href: job.href }]
@@ -512,13 +523,13 @@ function buildGraph(): Graph {
     {
       id: "work",
       title: "Experience",
-      body: "Internships, most recent first.",
+      body: "Places I've worked.",
       childIds: ["quminex", "aem", "ellustros"],
     },
     {
       id: "projects",
       title: "Projects",
-      body: "Things I've built on my own time.",
+      body: "Side projects.",
       childIds: [
         "email-synced-cashflow-tracker",
         "youtube-shorts-ai-copilot",
@@ -535,7 +546,7 @@ function buildGraph(): Graph {
     {
       id: "teaching",
       title: "Teaching",
-      body: "Helping other people learn to think like a programmer.",
+      body: "Teaching & TAing.",
       childIds: ["ubc-computer-science", "under-the-gui-academy"],
     },
   ];
