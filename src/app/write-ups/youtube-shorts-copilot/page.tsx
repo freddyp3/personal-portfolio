@@ -41,6 +41,13 @@ export default function YoutubeShortsWriteUp() {
 
           <div className={styles.source}>
             <a
+              href="https://shortscopilot.me"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Live ↗
+            </a>
+            <a
               href="https://github.com/freddyp3/short-optimizer"
               target="_blank"
               rel="noreferrer"
@@ -368,10 +375,9 @@ export default function YoutubeShortsWriteUp() {
             </ul>
             <div className={styles.body}>
               <p>
-                It is trained on my channel only. If you want to run it on your
-                own channel&apos;s data, I can see it working without changing much:
-                export your channel, re-run the feature extraction and refit the
-                models. I have not tested that.
+                It&apos;s trained on my channel&apos;s data, though the pipeline
+                is set up so you can swap in your own export, re-extract
+                features, and refit the models.
               </p>
             </div>
           </div>

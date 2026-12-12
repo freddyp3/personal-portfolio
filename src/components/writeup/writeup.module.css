@@ -109,6 +109,7 @@
 .source {
   display: flex;
   justify-content: flex-end;
+  gap: 16px;
   margin: 8px 0;
 }
 

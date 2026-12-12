@@ -132,6 +132,11 @@
       ],
       "links": [
         {
+          "name": "Live",
+          "href": "https://shortscopilot.me",
+          "icon": "globe"
+        },
+        {
           "name": "Source",
           "href": "https://github.com/freddyp3/short-optimizer",
           "icon": "github"
