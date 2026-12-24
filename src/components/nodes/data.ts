@@ -258,7 +258,7 @@ const projectSubtitles: Record<string, string> = {
 // map caption for projects: each one's main stack
 const projectStacks: Record<string, string> = {
   "email-synced-cashflow-tracker": "Java, Go, Redis",
-  "youtube-shorts-ai-copilot": "Claude API, MCP",
+  "youtube-shorts-ai-copilot": "Gemini API, MCP",
   "chelsea-fc-play-predictor": "scikit-learn, PostgreSQL",
   "vital-sense-radar": "ESP32, Wi-Fi CSI",
 };
