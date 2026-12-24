@@ -163,7 +163,7 @@ const careerPanel: Record<
     location: "Remote",
     intro:
       "Mineral exploration startup using ML on geological data to find critical mineral deposits.",
-    work: "Worked on document pipelines, vision model cascades, and internal search.",
+    work: "Worked on document pipelines, model cascades, and internal search.",
   },
   aem: {
     title: "Advanced Environmental Monitoring (AEM)",
