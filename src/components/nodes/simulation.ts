@@ -72,6 +72,7 @@ export class Simulation {
   private onTick?: () => void;
   private raf: number | null = null;
   private running = false;
+  private settling = false;
 
   constructor(
     nodes: SimNode[],
@@ -143,7 +144,10 @@ export class Simulation {
   // synchronous pre-settle: run N ticks without RAF so the first painted
   // frame is already at equilibrium
   settle(ticks: number) {
+    // no onTick here: painting hundreds of frames nobody sees is slow
+    this.settling = true;
     for (let i = 0; i < ticks; i++) this.tick();
+    this.settling = false;
   }
 
   stop() {
@@ -290,6 +294,6 @@ export class Simulation {
       }
     }
 
-    this.onTick?.();
+    if (!this.settling) this.onTick?.();
   }
 }

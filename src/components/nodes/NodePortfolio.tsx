@@ -9,7 +9,13 @@ import {
   useState,
 } from "react";
 import { useSearchParams } from "next/navigation";
-import { GRAPH, LAYOUT, LAYOUT_NUDGE, visibleTree } from "./data";
+import {
+  GRAPH,
+  LAYOUT,
+  LAYOUT_NUDGE,
+  visibleTree,
+  type VisibleLink,
+} from "./data";
 import MediaShowcase from "./MediaShowcase";
 import { preloadCardImages } from "./mediaImage";
 import styles from "./nodes.module.css";
@@ -19,6 +25,35 @@ import { NodeShape } from "./shapes";
 import { Simulation, type SimNode } from "./simulation";
 
 const NODE_SIZE = 36;
+
+// opening/closing a node: every node is on a light spring to its new place.
+// SPEED: higher = quicker. DAMPING: 1 = no give at all, lower = bouncier.
+// TRAIL: how much a node is dragged along by its parent's movement.
+const SPRING_SPEED = 8;
+const SPRING_DAMPING = 0.71;
+const SPRING_TRAIL = 0.32;
+// the pull builds up over this long, so nodes set off gently
+const SPRING_START_MS = 200;
+const LEAVE_MS = 260;
+
+type Point = { x: number; y: number };
+
+// a fixed pace per node (0.86–1.14), so they don't all move in lockstep
+function pace(id: string) {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
+  return 0.86 + (h / 996) * 0.28;
+}
+
+// a node or link that has left the view: a copy of its element, kept on the
+// map only while it fades out
+interface Leaving {
+  el: HTMLElement | SVGPathElement;
+  pos?: Point; // nodes only
+}
+
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 interface DragState {
   id: string;
@@ -58,21 +93,37 @@ export default function NodePortfolio() {
   const prevNodes = useRef<Set<string>>(new Set());
   const prevLinks = useRef<Set<string>>(new Set());
   const dragRef = useRef<DragState | null>(null);
+  // where a node was last clicked: a node resting under the cursor afterwards
+  // doesn't count as hovered (it would dim the map) until the mouse moves
+  const clickedAtRef = useRef<Point | null>(null);
   // center offset of the settled full graph vs the raw map-area center,
   // reused so the collapsed view shares the same center
   const centerOffsetRef = useRef({ x: 0, y: 0 });
-  // distinguishes the first sim run (static, pre-settled) from user-triggered
-  // navigations, which bloom out from the map center like the reference
+  // distinguishes the first sim run (static, pre-settled) from opening or
+  // closing a node, where everything glides from the old layout to the new
   const simRunRef = useRef<{ id: string | null; count: number }>({
     id: null,
     count: 0,
   });
-  // set when currentId changes due to a URL navigation (nav link, back/
-  // forward, deep link) rather than a map/panel click — those take the
-  // static pre-settle path instead of blooming
-  const staticNavRef = useRef(false);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const glideRef = useRef<number | null>(null);
+  // px/s of each node mid-glide, so a click halfway carries the motion on
+  const glideSpeedRef = useRef<Map<string, Point>>(new Map());
+  const speedBeforeRef = useRef<Map<string, Point>>(new Map());
+  // what the map showed before the current view, to fade out what's gone
+  const shownRef = useRef<{
+    nodes: Map<string, HTMLElement>;
+    links: { link: VisibleLink; el: SVGPathElement }[];
+  }>({ nodes: new Map(), links: [] });
+  const leavingRef = useRef<Map<string, Leaving>>(new Map());
   const currentIdRef = useRef(currentId);
   currentIdRef.current = currentId;
+
+  const stopGlide = () => {
+    if (glideRef.current !== null) cancelAnimationFrame(glideRef.current);
+    glideRef.current = null;
+    glideSpeedRef.current = new Map();
+  };
 
   // --- helpers -----------------------------------------------------------
 
@@ -140,7 +191,6 @@ export default function NodePortfolio() {
     const p = searchParams.get("node");
     const id = p && graph.nodes[p] && p !== graph.rootId ? p : null;
     if (id !== currentIdRef.current) {
-      staticNavRef.current = true;
       if (id) {
         setCurrentId(id);
         // About me is never struck through as visited
@@ -245,18 +295,21 @@ export default function NodePortfolio() {
     });
   }, [hoverPath, hoveredId]);
 
-  useEffect(() => {
+  // a layout effect, so the first painted frame of a new view already has
+  // every node where it was in the old one
+  useLayoutEffect(() => {
     if (!mapSize.w || !mapSize.h || !fontsReady) return;
     const positions = positionsRef.current;
     const anchored = !currentId;
-    // a run triggered by currentId actually changing (open/close/switch) is a
-    // user navigation → discard positions and bloom; re-runs for the same
-    // view (resize, isMobile, fonts) keep the static pre-settle path
+    // currentId actually changed (open/close/switch, back/forward) → glide;
+    // re-runs for the same view (resize, isMobile, fonts) just snap
     const run = simRunRef.current;
-    const isNav =
-      run.count > 0 && run.id !== currentId && !staticNavRef.current;
-    staticNavRef.current = false;
+    const isNav = run.count > 0 && run.id !== currentId;
     simRunRef.current = { id: currentId, count: run.count + 1 };
+    const before = new Map<string, Point>();
+    positions.forEach((p, id) => before.set(id, { x: p.x, y: p.y }));
+    const speedBefore = speedBeforeRef.current;
+    speedBeforeRef.current = new Map();
     if (isNav) positions.clear();
 
     // map area: desktop reserves the right side for the panel card and the
@@ -323,9 +376,12 @@ export default function NodePortfolio() {
       if (!sn) {
         let x: number;
         let y: number;
-        if (anchor) {
-          x = anchor[0];
-          y = anchor[1];
+        // an open node starts from the full map's arrangement too, so it
+        // settles on the same side of its parent as on the map
+        const seed = anchor ?? anchorTarget(vn.id);
+        if (seed) {
+          x = seed[0];
+          y = seed[1];
         } else if (vn.id === graph.rootId) {
           x = cx - NODE_SIZE / 2;
           y = cy - NODE_SIZE / 2;
@@ -374,28 +430,39 @@ export default function NodePortfolio() {
       }))
       .filter((l) => l.source && l.target);
 
+    const drawLink = (
+      path: SVGPathElement,
+      l: VisibleLink,
+      s: Point,
+      t: Point,
+    ) => {
+      if (!curveDirs.current.has(l.key)) {
+        curveDirs.current.set(l.key, s.y > t.y ? -30 : 30);
+      }
+      const h = NODE_SIZE / 2;
+      let d: string;
+      if (l.targetType === "path" && !l.isConnected) {
+        // the bend flattens out while the two ends are (nearly) on top of
+        // each other, i.e. as a node leaves or folds back into its parent
+        const near = Math.min(1, Math.hypot(t.x - s.x, t.y - s.y) / 50);
+        const c = curveDirs.current.get(l.key)! * near;
+        const x1 = s.x + (t.x - s.x) / 3;
+        const y1 = s.y + (t.y - s.y) / 3 + c;
+        const x2 = s.x + (2 * (t.x - s.x)) / 3;
+        const y2 = s.y + (t.y - s.y) / 3 + c;
+        d = `M${s.x + h},${s.y + h} L${x1 + h},${y1 + h} L${x2 + h},${y2 + h} L${t.x + h},${t.y + h}`;
+      } else {
+        d = `M${s.x + h},${s.y + h} L${t.x + h},${t.y + h}`;
+      }
+      path.setAttribute("d", d);
+    };
+
     const paint = () => {
       for (const l of visLinks) {
         const path = linkEls.current.get(l.key);
         const s = byId.get(l.sourceId);
         const t = byId.get(l.targetId);
-        if (!path || !s || !t) continue;
-        if (!curveDirs.current.has(l.key)) {
-          curveDirs.current.set(l.key, s.y > t.y ? -30 : 30);
-        }
-        const c = curveDirs.current.get(l.key)!;
-        const h = NODE_SIZE / 2;
-        let d: string;
-        if (l.targetType === "path" && !l.isConnected) {
-          const x1 = s.x + (t.x - s.x) / 3;
-          const y1 = s.y + (t.y - s.y) / 3 + c;
-          const x2 = s.x + (2 * (t.x - s.x)) / 3;
-          const y2 = s.y + (t.y - s.y) / 3 + c;
-          d = `M${s.x + h},${s.y + h} L${x1 + h},${y1 + h} L${x2 + h},${y2 + h} L${t.x + h},${t.y + h}`;
-        } else {
-          d = `M${s.x + h},${s.y + h} L${t.x + h},${t.y + h}`;
-        }
-        path.setAttribute("d", d);
+        if (path && s && t) drawLink(path, l, s, t);
       }
       for (const n of simNodes) {
         const el = nodeEls.current.get(n.id);
@@ -406,28 +473,148 @@ export default function NodePortfolio() {
       }
     };
 
-    // d3-style phyllotaxis seed: nodes spawn clustered around the final
-    // arrangement's centroid and bloom outward while the sim animates —
-    // seeding at the raw area center would read as a sideways glide
-    const seedSpiral = (scx: number, scy: number) => {
-      // the finite phyllotaxis pattern isn't centered — subtract its own
-      // centroid so the seed cluster is centered exactly on (scx, scy) and
-      // the bloom expands in place
-      const offs = simNodes.map((_, i) => {
-        const r = 10 * Math.sqrt(0.5 + i);
-        const a = i * Math.PI * (3 - Math.sqrt(5));
-        return [r * Math.cos(a), r * Math.sin(a)] as const;
+    // simNodes hold the final layout: put every node back where it was and
+    // move it there. Nodes new to the view start at their closest ancestor
+    // that was already on the map; nodes that left fold into the closest one
+    // that stays, fading out.
+    const glide = () => {
+      const leaving = leavingRef.current;
+      const closest = (id: string, has: (id: string) => boolean) => {
+        let cur = graph.nodes[id]?.parentId ?? null;
+        while (cur && !has(cur)) cur = graph.nodes[cur]?.parentId ?? null;
+        return cur;
+      };
+
+      const moves = simNodes.map((sn) => {
+        const to = { x: sn.x, y: sn.y };
+        const back = leaving.get(sn.id); // reopened while still fading out
+        back?.el.remove();
+        leaving.delete(sn.id);
+        const shown = shownRef.current.nodes.has(sn.id);
+        const origin = shown
+          ? sn.id
+          : closest(sn.id, (id) => shownRef.current.nodes.has(id));
+        const from =
+          back?.pos ?? (origin ? before.get(origin) : undefined) ?? to;
+        return { id: sn.id, at: sn as Point, from: { ...from }, to };
       });
-      const ox = offs.reduce((s, o) => s + o[0], 0) / offs.length;
-      const oy = offs.reduce((s, o) => s + o[1], 0) / offs.length;
-      simNodes.forEach((sn, i) => {
-        sn.x = scx + offs[i][0] - ox - NODE_SIZE / 2;
-        sn.y = scy + offs[i][1] - oy - NODE_SIZE / 2;
-        sn.vx = 0;
-        sn.vy = 0;
-        delete sn.fx;
-        delete sn.fy;
+
+      const leave = (key: string, item: Leaving) => {
+        leaving.get(key)?.el.remove();
+        leaving.set(key, item);
+        const opacity = getComputedStyle(item.el).opacity;
+        const fade = item.el.animate([{ opacity }, { opacity: 0 }], {
+          duration: LEAVE_MS,
+          easing: "ease-out",
+          fill: "forwards",
+        });
+        fade.onfinish = () => {
+          item.el.remove();
+          if (leaving.get(key) === item) leaving.delete(key);
+        };
+      };
+
+      shownRef.current.nodes.forEach((old, id) => {
+        const from = before.get(id);
+        if (byId.has(id) || !from || !mapRef.current) return;
+        const el = old.cloneNode(true) as HTMLElement;
+        el.classList.remove(styles.labelLate);
+        el.removeAttribute("tabindex");
+        el.removeAttribute("role");
+        el.setAttribute("aria-hidden", "true");
+        el.style.pointerEvents = "none";
+        mapRef.current.appendChild(el);
+        const pos = { ...from };
+        leave(id, { el, pos });
+        const into = closest(id, (a) => byId.has(a));
+        const target = into ? byId.get(into) : undefined;
+        moves.push({
+          id,
+          at: pos,
+          from,
+          to: target ? { x: target.x, y: target.y } : from,
+        });
       });
+      const oldLinks = shownRef.current.links.flatMap(({ link, el: old }) => {
+        if (linkEls.current.has(link.key) || !svgRef.current) return [];
+        const el = old.cloneNode(true) as SVGPathElement;
+        svgRef.current.appendChild(el);
+        leave(link.key, { el });
+        return [{ link, el }];
+      });
+
+      const draw = () => {
+        paint();
+        leaving.forEach(({ el, pos }) => {
+          if (!pos) return;
+          el.style.left = `${pos.x}px`;
+          el.style.top = `${pos.y}px`;
+        });
+        for (const { link, el } of oldLinks) {
+          const s = byId.get(link.sourceId) ?? leaving.get(link.sourceId)?.pos;
+          const t = byId.get(link.targetId) ?? leaving.get(link.targetId)?.pos;
+          if (s && t) drawLink(el, link, s, t);
+        }
+      };
+
+      const speeds = new Map<string, Point>();
+      const springs = moves.map((m) => {
+        m.at.x = m.from.x;
+        m.at.y = m.from.y;
+        const v = { ...(speedBefore.get(m.id) ?? { x: 0, y: 0 }) };
+        speeds.set(m.id, v);
+        return { ...m, v, w: SPRING_SPEED * pace(m.id) };
+      });
+      const springOf = new Map(springs.map((m) => [m.id, m]));
+      const step = (dt: number, strength: number) => {
+        for (const m of springs) {
+          const parentId = graph.nodes[m.id]?.parentId;
+          const parent = parentId ? springOf.get(parentId) : undefined;
+          for (const c of ["x", "y"] as const) {
+            const drag = parent
+              ? (parent.at[c] - parent.to[c]) * SPRING_TRAIL
+              : 0;
+            const pull = (m.to[c] + drag - m.at[c]) * m.w * m.w * strength;
+            m.v[c] += (pull - 2 * SPRING_DAMPING * m.w * m.v[c]) * dt;
+          }
+        }
+        for (const m of springs) {
+          m.at.x += m.v.x * dt;
+          m.at.y += m.v.y * dt;
+        }
+      };
+
+      draw();
+      glideSpeedRef.current = speeds;
+      let elapsed = 0;
+      let done = 0;
+      let last: number | null = null;
+      const frame = (now: number) => {
+        // a slow frame (images decoding, say) delays the glide a little
+        // instead of making the nodes jump ahead
+        elapsed += Math.min(34, now - (last ?? now));
+        last = now;
+        // small fixed steps: the motion is the same at 60 and 120 Hz
+        for (; done + 4 <= elapsed; done += 4)
+          step(0.004, Math.min(1, (done + 20) / SPRING_START_MS));
+        const resting = springs.every(
+          (m) =>
+            Math.hypot(m.at.x - m.to.x, m.at.y - m.to.y) < 0.2 &&
+            Math.hypot(m.v.x, m.v.y) < 4,
+        );
+        if (resting) {
+          for (const m of springs) {
+            m.at.x = m.to.x;
+            m.at.y = m.to.y;
+          }
+          glideRef.current = null;
+          glideSpeedRef.current = new Map();
+        } else {
+          glideRef.current = requestAnimationFrame(frame);
+        }
+        draw();
+      };
+      glideRef.current = requestAnimationFrame(frame);
     };
 
     simRef.current?.stop();
@@ -440,10 +627,10 @@ export default function NodePortfolio() {
       distanceMin: 10,
       distanceMax: 300,
       collideRadius: isMobile ? 22 : 44,
-      // anchored blooms skip collide: several LAYOUT targets sit closer than
+      // reopened full maps skip collide: several LAYOUT targets sit closer than
       // 2*collideRadius, so collide would hold nodes off their anchors
       collideStrength: anchored && isNav ? 0 : 0.7,
-      alphaMin: isNav ? 1e-6 : 0.001,
+      alphaMin: 0.001,
       anchorStrength: anchored ? 0.45 : 0,
       centerStrength: anchored ? 0 : 1,
       bounds: isMobile
@@ -543,25 +730,13 @@ export default function NodePortfolio() {
         centerOffsetRef.current.y += ddy;
         paint();
       }
-      // centroid of the settled equilibrium (what the bloom actually
-      // converges to — charge/links offset it from the raw anchor mean).
-      // Run a deep invisible settle with the same anchorFloor the bloom
-      // uses so the estimate matches the animated convergence point
+      // keeps the anchor pull alive after a drag, so nodes return exactly
       sim.anchorFloor = 0.15;
-      sim.settle(300);
-      let eqx = 0;
-      let eqy = 0;
-      for (const sn of simNodes) {
-        eqx += sn.x;
-        eqy += sn.y;
-      }
-      eqx /= simNodes.length;
-      eqy /= simNodes.length;
       // land exactly on the fitted anchors — settle drift leaves residuals
-      // that would otherwise differ from the post-bloom arrangement.
+      // that would otherwise differ between visits.
       // Anchors that fall outside the sim bounds (stacked layout, where the
       // fit can break early without transforming them) are clamped first so
-      // snapped positions and bloom targets stay inside the map
+      // snapped positions and glide targets stay inside the map
       const bx0 = isMobile ? 16 : ax0;
       const bx1 = isMobile ? mapSize.w - 16 - NODE_SIZE : ax1 - NODE_SIZE;
       const by0 = isMobile ? 16 : ay0;
@@ -618,46 +793,38 @@ export default function NodePortfolio() {
         sn.y = sn.ty;
       }
       paint();
-      if (isNav) {
-        // bloom: anchors already hold the fitted targets — reseed on the
-        // spiral and let the sim animate the full map back into place.
-        // the speed cap keeps the strong anchor pull from teleporting;
-        // the floor keeps it converging after alpha decays so it lands
-        // exactly on the fitted arrangement
-        sim.maxSpeed = 7;
-        sim.anchorFloor = 0.15;
-        // seed around the settled-equilibrium centroid (not the raw anchor
-        // mean) so the bloom expands in place instead of translating;
-        // seedSpiral's center is a node rect center, so re-add NODE_SIZE/2
-        seedSpiral(eqx + NODE_SIZE / 2, eqy + NODE_SIZE / 2);
-        paint();
-        sim.restart(1);
-      }
-    } else if (isNav) {
-      // collapsed view: bloom from the center with the reference forces;
-      // cx/cy already include the fitted offset, i.e. the point the center
-      // force pulls to
-      sim.maxSpeed = 7;
-      sim.anchorFloor = 0.15;
-      seedSpiral(cx, cy);
-      paint();
-      sim.restart(1);
     } else {
-      // first load / resize: settle synchronously so the first painted
-      // frame is already at equilibrium — no glide
+      // settle synchronously: this is where the nodes end up
       sim.alpha = 1;
       sim.settle(400);
       paint();
     }
 
-    return () => sim.stop();
+    if (isNav && !reducedMotion()) glide();
+    shownRef.current = {
+      nodes: new Map(nodeEls.current),
+      links: visLinks.flatMap((link) => {
+        const el = linkEls.current.get(link.key);
+        return el ? [{ link, el }] : [];
+      }),
+    };
+
+    return () => {
+      sim.stop();
+      speedBeforeRef.current = glideSpeedRef.current;
+      stopGlide();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId, mapSize.w, mapSize.h, isMobile, fontsReady]);
 
   // --- stagger classes -----------------------------------------------------
 
   useEffect(() => {
-    let delay = 150;
+    // the first load builds the map up node by node; after that new nodes
+    // fade in right away, while they glide out from their parent
+    const first = prevNodes.current.size === 0;
+    const step = first ? 40 : 8;
+    let delay = first ? 150 : 40;
     const timers: ReturnType<typeof setTimeout>[] = [];
     for (const vn of visNodes) {
       const el = nodeEls.current.get(vn.id);
@@ -665,14 +832,15 @@ export default function NodePortfolio() {
       if (prevNodes.current.has(vn.id)) {
         el.classList.add(styles.previouslyVisible);
       } else {
+        if (!first) el.classList.add(styles.labelLate);
         const t = setTimeout(() => {
           el.classList.add(styles.newlyVisible);
         }, delay);
         timers.push(t);
-        delay += 40;
+        delay += step;
       }
     }
-    delay = 400;
+    delay = first ? 400 : 80;
     for (const l of visLinks) {
       const el = linkEls.current.get(l.key);
       if (!el) continue;
@@ -683,7 +851,7 @@ export default function NodePortfolio() {
           el.classList.add(styles.newlyVisible);
         }, delay);
         timers.push(t);
-        delay += 40;
+        delay += step;
       }
     }
     prevNodes.current = new Set(visNodes.map((n) => n.id));
@@ -709,7 +877,16 @@ export default function NodePortfolio() {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
-  const onPointerMove = (e: React.PointerEvent) => {
+  const hover = (e: React.PointerEvent, id: string) => {
+    if (dragRef.current) return;
+    const c = clickedAtRef.current;
+    if (c && Math.hypot(e.clientX - c.x, e.clientY - c.y) < 4) return;
+    clickedAtRef.current = null;
+    setHoveredId(id);
+  };
+
+  const onPointerMove = (e: React.PointerEvent, id: string) => {
+    hover(e, id);
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     if (
@@ -717,6 +894,7 @@ export default function NodePortfolio() {
       Math.hypot(e.clientX - d.startX, e.clientY - d.startY) >= 4
     ) {
       d.moved = true;
+      stopGlide();
       simRef.current?.setAlphaTarget(0.3);
       simRef.current?.restart(0.3);
     }
@@ -739,7 +917,10 @@ export default function NodePortfolio() {
       sn.fy = null;
     }
     simRef.current?.setAlphaTarget(0);
-    if (!d.moved) handleActivate(d.id);
+    if (!d.moved) {
+      clickedAtRef.current = { x: e.clientX, y: e.clientY };
+      handleActivate(d.id);
+    }
   };
 
   // --- render ----------------------------------------------------------------
@@ -750,6 +931,7 @@ export default function NodePortfolio() {
     <div className={styles.root}>
       <div ref={mapRef} className={styles.mapContainer}>
         <svg
+          ref={svgRef}
           className={styles.mapLines}
           width={mapSize.w}
           height={mapSize.h}
@@ -803,11 +985,9 @@ export default function NodePortfolio() {
                 else nodeEls.current.delete(vn.id);
               }}
               onPointerDown={(e) => onPointerDown(e, vn.id)}
-              onPointerMove={onPointerMove}
+              onPointerMove={(e) => onPointerMove(e, vn.id)}
               onPointerUp={onPointerUp}
-              onPointerEnter={() => {
-                if (!dragRef.current) setHoveredId(vn.id);
-              }}
+              onPointerEnter={(e) => hover(e, vn.id)}
               onPointerLeave={() => setHoveredId(null)}
               onFocus={() => setHoveredId(vn.id)}
               onBlur={() => setHoveredId(null)}

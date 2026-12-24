@@ -330,29 +330,34 @@ export default function Panel({
       onPointerEnter={(e) => bringToFront(e.currentTarget)}
       onPointerLeave={(e) => sendBack(e.currentTarget)}
     >
-      <button
-        className={styles.headerContent}
-        style={{ display: pageOpen ? "block" : "none" }}
-        onClick={onClose}
+      <div
+        className={`${styles.headerSlot} ${pageOpen ? styles.headerOpen : ""}`}
       >
-        <div className={styles.pageTitles}>
-          <div className={`${styles.tabTitles} ${styles.pageTitlesType}`}>
-            <span className={styles.tabIcon}>
-              <TabIcon kind="home" />
-            </span>
-            <span className={styles.tabTitle}>Index</span>
-            <span
-              className={`${styles.tabIndicator} ${styles.indexIndicator}`}
-            />
+        <button className={styles.headerContent} onClick={onClose}>
+          <div className={styles.pageTitles}>
+            <div className={`${styles.tabTitles} ${styles.pageTitlesType}`}>
+              <span className={styles.tabIcon}>
+                <TabIcon kind="home" />
+              </span>
+              <span className={styles.tabTitle}>Index</span>
+              <span
+                className={`${styles.tabIndicator} ${styles.indexIndicator}`}
+              />
+            </div>
           </div>
-        </div>
-      </button>
+        </button>
+      </div>
 
       <div
         className={`${styles.mainContent} ${animReady ? styles.heightAnim : ""}`}
         style={{ height: animReady ? height : "auto" }}
       >
-        <div ref={innerRef}>
+        {/* keyed by page, so each one fades in while the card resizes */}
+        <div
+          key={node?.id ?? "index"}
+          ref={innerRef}
+          className={animReady ? styles.pageFade : undefined}
+        >
           {!pageOpen && (
             <div
               className={`${styles.pageIndex} ${styles.tabs} ${styles.group}`}
