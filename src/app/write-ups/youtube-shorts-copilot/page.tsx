@@ -67,10 +67,10 @@ export default function YoutubeShortsWriteUp() {
             </p>
 
             <ZoomImage
-              src="/img/youtube-shorts-architecture.png"
-              alt="Architecture: the creator asks Claude, Claude calls the MCP server, features are extracted by Gemini and code, then retention prediction and audience reaction return to Claude, which writes the publish plan"
-              width={3150}
-              height={1144}
+              src="/img/youtube-shorts-architecture-v2.png"
+              alt="Architecture: the creator asks Claude, Claude calls the MCP server, Gemini and FFmpeg extract features, then retention prediction and audience reaction feed the publish plan that Claude writes for the creator"
+              width={3268}
+              height={1600}
               className={styles.media}
             />
 

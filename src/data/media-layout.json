@@ -30,7 +30,7 @@
     }
   },
   "gitintent": {
-    "/img/gitintent-architecture.png": {
+    "/img/gitintent-architecture-v2.png": {
       "top": "5%",
       "left": "0%",
       "width": "360px",
@@ -111,7 +111,7 @@
       "rotate": 0,
       "z": 3
     },
-    "/img/cashflow-architecture.png": {
+    "/img/cashflow-architecture-v2.png": {
       "bottom": "10%",
       "left": "0%",
       "width": "360px",

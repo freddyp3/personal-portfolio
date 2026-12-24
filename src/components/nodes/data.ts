@@ -118,7 +118,7 @@ const existingImages = new Set([
   "/img/scheming.jpg",
   "/img/ubc.png",
   "/img/utg.png",
-  "/img/youtube-shorts-architecture.png",
+  "/img/youtube-shorts-architecture-v2.png",
 ]);
 
 /* ------------------------------------------------------------------ */
@@ -274,11 +274,11 @@ const cashflowMedia: NodeMedia[] = [
   { type: "video", src: "/img/cashflow-demo.mp4" },
   { type: "image", src: "/img/cashflow-home.png" },
   { type: "image", src: "/img/cashflow-tiktok-stats.png" },
-  { type: "image", src: "/img/cashflow-architecture.png" },
+  { type: "image", src: "/img/cashflow-architecture-v2.png" },
 ];
 
 const youtubeShortsMedia: NodeMedia[] = [
-  { type: "image", src: "/img/youtube-shorts-architecture.png" },
+  { type: "image", src: "/img/youtube-shorts-architecture-v2.png" },
 ];
 
 // node-id -> full write-up shown as "Read more" under the panel body
@@ -352,7 +352,7 @@ for (const p of projects.projects) {
       },
       {
         type: "image",
-        src: "/img/gitintent-architecture.png",
+        src: "/img/gitintent-architecture-v2.png",
         place: { bottom: "2%", left: "-12%", width: "300px", rotate: 0, z: 5 },
       },
     ];

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1056 376" width="1056" height="376" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace">
+<rect width="1056" height="376" fill="#0f172a"/><circle cx="34" cy="32" r="9" fill="#ef4444"/><circle cx="62" cy="32" r="9" fill="#f59e0b"/><circle cx="90" cy="32" r="9" fill="#10b981"/>
+<g font-size="31"><text x="32" y="96" fill="#fb923c">$ <tspan fill="#f8fafc" font-weight="700">gi search</tspan> <tspan fill="#7dd3fc">"why does switching to a branch</tspan></text>
+<text x="32" y="136" fill="#7dd3fc">  with a slash drop the prefix"</text>
+<text x="32" y="204" fill="#f8fafc">Git branch names may contain '/' and are NOT</text><text x="32" y="244" fill="#f8fafc">filesystem paths. Pass the full branch name</text><text x="32" y="284" fill="#f8fafc">straight to libgit2; remove the split.</text>
+<text x="32" y="344" fill="#94a3b8">asyncgit/src/sync/branch/mod.rs</text></g></svg>

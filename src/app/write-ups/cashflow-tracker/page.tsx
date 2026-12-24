@@ -132,10 +132,10 @@ export default function CashflowTrackerWriteUp() {
           <div className={styles.section}>
             <span className={styles.sectionTitle}>how it&apos;s built</span>
             <ZoomImage
-              src="/img/cashflow-architecture.png"
-              alt="Architecture: Gmail to Pub/Sub to the Go worker, into the Spring Boot API, PostgreSQL and Redis, out to the React app"
-              width={3150}
-              height={1144}
+              src="/img/cashflow-architecture-v2.png"
+              alt="Architecture: Gmail sale emails go through Google Pub/Sub to parallel Go workers, with a retry on failure, then into the Spring Boot API, which stores orders in PostgreSQL, caches stats in Redis and serves the React dashboard"
+              width={2828}
+              height={1352}
               className={styles.media}
             />
 
