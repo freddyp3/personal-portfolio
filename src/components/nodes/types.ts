@@ -15,6 +15,10 @@ export interface NodeLink {
 export interface NodeMedia {
   type: "image" | "video";
   src: string;
+  // videos: the full-quality file for the lightbox, when src is a small
+  // card-sized version. Every video also needs a still of its first frame at
+  // /img/posters/<name>.webp
+  full?: string;
   // videos always autoplay muted; with sound they unmute when opened large
   sound?: boolean;
   // desktop showcase: hand-placed position (CSS lengths, against the page

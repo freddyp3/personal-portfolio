@@ -18,6 +18,12 @@ export function cardImageProps(src: string) {
   return { sizes: props.sizes, srcSet: props.srcSet, src: props.src };
 }
 
+// Every video has a still of its first frame in /img/posters, so the card can
+// show it right away while the video itself is still downloading.
+export function posterFor(src: string) {
+  return src.replace("/img/", "/img/posters/").replace(/\.mp4$/, ".webp");
+}
+
 // Warm the cache for a card's images before it opens (the map calls this
 // when a node or its list row is hovered or focused), so the photos are
 // already there when the card animates in. Uses the same srcset/sizes as the
@@ -30,8 +36,12 @@ export function preloadCardImages(media: NodeMedia[] | undefined) {
     .connection;
   if (conn?.saveData) return;
   for (const m of media) {
-    if (m.type !== "image" || warmed.has(m.src)) continue;
+    if (warmed.has(m.src)) continue;
     warmed.add(m.src);
+    if (m.type === "video") {
+      new Image().src = posterFor(m.src);
+      continue;
+    }
     const p = cardImageProps(m.src);
     const img = new Image();
     if (p.sizes) img.sizes = p.sizes;

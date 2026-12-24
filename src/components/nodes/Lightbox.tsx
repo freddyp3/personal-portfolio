@@ -16,7 +16,10 @@ export function openLightbox(source: HTMLElement) {
   // (cloneNode drops the muted property, so set it explicitly either way)
   if (clone instanceof HTMLVideoElement) {
     clone.muted = clone.dataset.sound !== "1";
-    clone.currentTime = (media as HTMLVideoElement).currentTime;
+    const at = (media as HTMLVideoElement).currentTime;
+    // the card may play a small version; opened large, use the full one
+    if (clone.dataset.full) clone.src = clone.dataset.full;
+    clone.currentTime = at;
     clone.play().catch(() => {});
   }
   // card images are served at card size; opened large, let the browser pick

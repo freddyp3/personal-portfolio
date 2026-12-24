@@ -1,7 +1,10 @@
 import SiteNav from "@/components/SiteNav";
 import { TabIcon } from "@/components/nodes/shapes";
 import styles from "@/components/writeup/writeup.module.css";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (

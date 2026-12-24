@@ -61,7 +61,8 @@ export default function ContactCard() {
   const processForm = async () => {
     if (!review) return;
     setSending(true);
-    const result = await sendEmail(review);
+    // a dropped connection rejects instead of returning an error
+    const result = await sendEmail(review).catch(() => ({ error: true }));
     setSending(false);
 
     if (result.error) {
@@ -113,7 +114,12 @@ export default function ContactCard() {
 
           <div className={styles.section}>
             <span className={styles.sectionTitle}>Send a message</span>
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <form
+              onSubmit={handleSubmit(handleFormSubmit)}
+              // editing after review: go back to the review step, otherwise
+              // Send would send the old text
+              onChange={() => setReview(null)}
+            >
               <input
                 type="text"
                 name="website"
@@ -130,7 +136,7 @@ export default function ContactCard() {
                 <input
                   id="name"
                   type="text"
-                  autoComplete="given-name"
+                  autoComplete="name"
                   {...register("name")}
                 />
                 {errors.name?.message && (

@@ -96,7 +96,10 @@ export const LAYOUT: Record<string, [number, number]> = {
 
 // per-node offsets (layout units) applied after the graph is fitted and
 // centered, so they move just that node without shifting the rest
-export const LAYOUT_NUDGE: Record<string, [number, number]> = {};
+export const LAYOUT_NUDGE: Record<string, [number, number]> = {
+  // keeps its caption clear of the Cashflow Tracker label
+  quminex: [-40, 0],
+};
 
 const existingImages = new Set([
   "/img/aem.png",
@@ -271,7 +274,11 @@ const RESUME_PROJECT_IDS = [
   "minecraft-data-science-project",
 ];
 const cashflowMedia: NodeMedia[] = [
-  { type: "video", src: "/img/cashflow-demo.mp4" },
+  {
+    type: "video",
+    src: "/img/cashflow-demo-card.mp4",
+    full: "/img/cashflow-demo.mp4",
+  },
   { type: "image", src: "/img/cashflow-home.png" },
   { type: "image", src: "/img/cashflow-tiktok-stats.png" },
   { type: "image", src: "/img/cashflow-architecture-v2.png" },
@@ -315,7 +322,7 @@ for (const p of projects.projects) {
       },
       {
         type: "video",
-        src: "/img/scheming-hackmit.mp4",
+        src: "/img/scheming-hackmit-v2.mp4",
         sound: true,
         place: { top: "14%", right: "2%", width: "210px", rotate: 4, z: 1 },
       },
@@ -347,7 +354,7 @@ for (const p of projects.projects) {
       // audio stripped from the file: this one stays silent
       {
         type: "video",
-        src: "/img/gitintent-berkeley.mp4",
+        src: "/img/gitintent-berkeley-v2.mp4",
         place: { bottom: "4%", right: "4%", width: "175px", rotate: 5, z: 1 },
       },
       {
@@ -367,13 +374,13 @@ for (const p of projects.projects) {
       },
       {
         type: "video",
-        src: "/img/apex-fsd-demo.mp4",
+        src: "/img/apex-fsd-demo-v2.mp4",
         place: { top: "6%", right: "2%", width: "170px", rotate: 0, z: 1 },
       },
       // post image 8, "Inference on un-seen roads" (GIF → looping video)
       {
         type: "video",
-        src: "/img/apex-fsd-inference.mp4",
+        src: "/img/apex-fsd-inference-v2.mp4",
         place: { bottom: "4%", left: "-8%", width: "170px", rotate: 0, z: 4 },
       },
       {

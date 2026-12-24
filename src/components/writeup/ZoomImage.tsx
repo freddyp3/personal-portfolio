@@ -12,7 +12,8 @@ export default function ZoomImage({ alt, ...props }: ImageProps) {
       aria-label={`Expand image: ${alt}`}
       onClick={(e) => openLightbox(e.currentTarget)}
     >
-      <Image alt={alt} {...props} />
+      {/* drawn at most 580px wide; the lightbox asks for a bigger one */}
+      <Image alt={alt} sizes="(max-width: 640px) 88vw, 580px" {...props} />
     </button>
   );
 }

@@ -32,8 +32,16 @@ interface DragState {
 
 export default function NodePortfolio() {
   const graph = GRAPH;
-  const [currentId, setCurrentId] = useState<string | null>(null);
-  const [visited, setVisited] = useState<Set<string>>(new Set());
+  const searchParams = useSearchParams();
+  // a deep link (?node=…) opens on its card from the very first render;
+  // starting on the index and switching afterwards makes the panel jump
+  const [currentId, setCurrentId] = useState<string | null>(() => {
+    const p = searchParams.get("node");
+    return p && graph.nodes[p] && p !== graph.rootId ? p : null;
+  });
+  const [visited, setVisited] = useState<Set<string>>(
+    () => new Set(currentId && currentId !== "about" ? [currentId] : []),
+  );
   // initialized false so SSR and the first client render agree (hydration);
   // corrected in useLayoutEffect before paint, while nodes are still hidden
   const [isMobile, setIsMobile] = useState(false);
@@ -124,7 +132,6 @@ export default function NodePortfolio() {
   // URL is the source of truth for the open node: deep links, back/forward
   // and the SiteNav "Node view" link all flow through here. Clicks inside the
   // component already set currentId, so this only fires for external nav.
-  const searchParams = useSearchParams();
   // "click me" arrow on the orange root node, shown when arriving through the
   // site nav's About link from another page; gone after the first node click
   const [hintDismissed, setHintDismissed] = useState(false);
@@ -650,7 +657,7 @@ export default function NodePortfolio() {
   // --- stagger classes -----------------------------------------------------
 
   useEffect(() => {
-    let delay = 500;
+    let delay = 150;
     const timers: ReturnType<typeof setTimeout>[] = [];
     for (const vn of visNodes) {
       const el = nodeEls.current.get(vn.id);
@@ -662,10 +669,10 @@ export default function NodePortfolio() {
           el.classList.add(styles.newlyVisible);
         }, delay);
         timers.push(t);
-        delay += 100;
+        delay += 40;
       }
     }
-    delay = 1000;
+    delay = 400;
     for (const l of visLinks) {
       const el = linkEls.current.get(l.key);
       if (!el) continue;
@@ -676,7 +683,7 @@ export default function NodePortfolio() {
           el.classList.add(styles.newlyVisible);
         }, delay);
         timers.push(t);
-        delay += 100;
+        delay += 40;
       }
     }
     prevNodes.current = new Set(visNodes.map((n) => n.id));

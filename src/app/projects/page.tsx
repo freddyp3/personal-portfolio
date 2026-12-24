@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  // running index across groups so only the first two rendered images preload
+  // running index across groups so only the first three rendered images preload
   let imgIndex = 0;
   return (
     <div className={styles.root}>
@@ -39,7 +39,7 @@ export default function ProjectsPage() {
             <div className={styles.groupLabel}>{g.title}</div>
             <div className={styles.grid}>
               {g.items.map((p) => {
-                const priority = p.image ? imgIndex++ < 2 : false;
+                const priority = p.image ? imgIndex++ < 3 : false;
                 return (
                   <div key={p.id} className={styles.card}>
                     {p.image ? (

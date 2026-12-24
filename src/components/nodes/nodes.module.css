@@ -82,18 +82,18 @@
 
 .node.newlyVisible {
   opacity: 1;
-  transition: opacity 1000ms;
+  transition: opacity 600ms;
 }
 
 .link.newlyVisible {
   opacity: 1;
-  transition: opacity 1000ms;
+  transition: opacity 600ms;
 }
 
 .node.previouslyVisible,
 .link.previouslyVisible {
   opacity: 1;
-  transition: opacity 1000ms;
+  transition: opacity 600ms;
 }
 
 .nodeInner {
@@ -396,7 +396,7 @@
   transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.showGradient .pageContainer::after {
+.pageContainer.showGradient::after {
   opacity: 1;
 }
 
@@ -1171,5 +1171,25 @@ li.yearGroup {
   .mediaItem,
   .mediaItem.showMediaItem {
     transition-duration: 50ms;
+  }
+}
+
+/* ---------- small laptops: compact labels so neighbours don't overlap ---------- */
+
+@media (min-width: 1201px) and (max-width: 1400px),
+  (min-width: 1201px) and (max-height: 780px) {
+  .nodeLabel {
+    transform: translate(-50%, -6px);
+    line-height: 14px;
+  }
+
+  .nodeLabel h2 {
+    font-size: 11px;
+  }
+
+  .nodeLabel h3 {
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+    top: 0;
   }
 }

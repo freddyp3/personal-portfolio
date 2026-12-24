@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { Graph } from "./data";
 import { openLightbox } from "./Lightbox";
-import { cardImageProps } from "./mediaImage";
+import { cardImageProps, posterFor } from "./mediaImage";
 import { bringToFront, sendBack } from "./stack";
 import { TabIcon } from "./shapes";
 import styles from "./nodes.module.css";
@@ -157,6 +157,7 @@ function Accordion({
             className={styles.tabTitles}
             role="button"
             tabIndex={0}
+            aria-expanded={open === t.key}
             onClick={() => {
               setOpen(open === t.key ? null : t.key);
               onMeasure();
@@ -211,6 +212,8 @@ function MobileMedia({ media }: { media: NodeMedia[] }) {
             ) : (
               <video
                 src={m.src}
+                poster={posterFor(m.src)}
+                data-full={m.full}
                 data-sound={m.sound ? "1" : undefined}
                 autoPlay
                 muted

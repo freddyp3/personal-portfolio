@@ -8,6 +8,7 @@
         {
           "title": "AI Software Engineer",
           "start": "Oct 2026",
+          "end": "Jan 2027",
           "description": [
             "Made a mineral exploration startup's PDF cleaning 50x cheaper than a frontier VLM alone with a model cascade that defers from a logistic regression to a small local VLM, the frontier VLM, then a human when confidence is low",
             "Improved accuracy on merging data tables split across pages from 31% to 87% against Docling's default output",

@@ -3,7 +3,7 @@
 import savedLayout from "@/data/media-layout.json";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { openLightbox } from "./Lightbox";
-import { cardImageProps } from "./mediaImage";
+import { cardImageProps, posterFor } from "./mediaImage";
 import { bringToFront, sendBack } from "./stack";
 import styles from "./nodes.module.css";
 import type { NodeMedia } from "./types";
@@ -54,6 +54,24 @@ function MediaEl({
     setLandscape(w / h > 1);
     setTimeout(() => setReady(true), 100);
   };
+
+  // a video appears as soon as its poster has loaded (onCanPlay below is the
+  // fallback if the poster fails)
+  const videoSrc = item.media.type === "video" ? item.media.src : null;
+  useEffect(() => {
+    if (!videoSrc) return;
+    const img = new Image();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    img.onload = () => {
+      setLandscape(img.naturalWidth > img.naturalHeight);
+      timer = setTimeout(() => setReady(true), 100);
+    };
+    img.src = posterFor(videoSrc);
+    return () => {
+      img.onload = null;
+      clearTimeout(timer);
+    };
+  }, [videoSrc]);
 
   const style = {
     ...(place
@@ -160,6 +178,8 @@ function MediaEl({
       ) : (
         <video
           src={item.media.src}
+          poster={posterFor(item.media.src)}
+          data-full={item.media.full}
           data-sound={item.media.sound ? "1" : undefined}
           autoPlay
           muted
@@ -210,7 +230,7 @@ export default function MediaShowcase({
   useEffect(() => {
     const hadItems = itemsRef.current.length > 0;
     setItems((prev) => prev.map((it) => ({ ...it, closing: true })));
-    const delay = firstLoad.current ? 600 : hadItems ? 400 : 0;
+    const delay = firstLoad.current ? 150 : hadItems ? 400 : 0;
     firstLoad.current = false;
     const t = setTimeout(() => {
       setItems(
