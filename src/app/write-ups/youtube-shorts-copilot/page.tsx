@@ -64,15 +64,16 @@ export default function YoutubeShortsWriteUp() {
               content).
             </p>
 
+            <DemoVideo
+              className={styles.video}
+              src="/img/youtube-shorts-demo.mp4"
+              poster="/img/posters/youtube-shorts-demo.webp"
+              width={1920}
+              height={1080}
+            />
+            <p className={styles.caption}>Demo video</p>
             <p>
-              <a
-                href="https://shortscopilot.me/#watch"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Watch the demo
-              </a>{" "}
-              (2:18). It shows a prepared review of one of my older Shorts, and
+              The demo shows a prepared review of one of my older Shorts, and
               some parts are sped up.
             </p>
             <p>

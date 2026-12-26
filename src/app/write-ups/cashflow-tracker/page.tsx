@@ -80,11 +80,11 @@ export default function CashflowTrackerWriteUp() {
             </p>
 
             <ZoomImage
-              src="/img/cashflow-tiktok-stats.png"
-              alt="My TikTok stats"
-              width={698}
-              height={944}
-              className={styles.mediaNarrow}
+              src="/img/cashflow-tiktok-intro.jpg"
+              alt="Six of my TikToks with their view counts, from 208.8K to 436K"
+              width={1920}
+              height={620}
+              className={styles.media}
             />
 
             <p>So I created this.</p>
@@ -92,7 +92,7 @@ export default function CashflowTrackerWriteUp() {
             <DemoVideo
               className={styles.video}
               src="/img/cashflow-demo-v2.mp4"
-              poster="/img/posters/cashflow-demo-v2.webp"
+              poster="/img/posters/cashflow-demo-v2-home.webp"
               width={1920}
               height={1080}
             />
