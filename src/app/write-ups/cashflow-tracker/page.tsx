@@ -23,6 +23,8 @@ psql cashflow_tracker_db -f app/database/migrations/002_external_ref.sql
 psql cashflow_tracker_db -f app/database/migrations/003_coordinates_platforms.sql
 psql cashflow_tracker_db -f app/database/migrations/004_drop_personal_hauls.sql
 psql cashflow_tracker_db -f app/database/migrations/005_product_kind.sql
+psql cashflow_tracker_db -f app/database/migrations/006_one_off_products.sql
+psql cashflow_tracker_db -f app/database/migrations/007_platform_fees.sql
 
 # backend — http://localhost:8080
 ./gradlew :app:bootRun
@@ -89,21 +91,26 @@ export default function CashflowTrackerWriteUp() {
 
             <DemoVideo
               className={styles.video}
-              src="/img/cashflow-demo.mp4"
-              poster="/img/posters/cashflow-demo.webp"
+              src="/img/cashflow-demo-v2.mp4"
+              poster="/img/posters/cashflow-demo-v2.webp"
               width={1920}
               height={1080}
             />
             <p className={styles.caption}>Demo video</p>
+            <p>
+              The TikToks and view counts are mine; the sales, messages and
+              orders are mock data. The screenshots below use the same mock
+              data.
+            </p>
           </div>
 
           <div className={styles.section}>
             <span className={styles.sectionTitle}>what I use it for</span>
             <ZoomImage
-              src="/img/cashflow-home.png"
+              src="/img/cashflow-home-v2.png"
               alt="Home dashboard"
-              width={1600}
-              height={900}
+              width={1440}
+              height={1147}
               className={styles.media}
             />
             <div className={styles.body}>
@@ -119,6 +126,15 @@ export default function CashflowTrackerWriteUp() {
                 Products hold what I paid for each item, so profit is worked out
                 per unit sold instead of me doing it after the fact.
               </p>
+            </div>
+            <ZoomImage
+              src="/img/cashflow-orders.jpg"
+              alt="Orders page: a Grailed sale imported from its email, matched to a product, with the platform fee and what I paid for it"
+              width={1920}
+              height={1080}
+              className={styles.media}
+            />
+            <div className={styles.body}>
               <p>
                 Then I have insights for if I want to see anything closer. I
                 also have a cool globe visualization where every order shipped
@@ -133,12 +149,26 @@ export default function CashflowTrackerWriteUp() {
                 .
               </p>
             </div>
+            <ZoomImage
+              src="/img/cashflow-insights.jpg"
+              alt="Insights page: revenue, profit and cost by month for one product"
+              width={1920}
+              height={1080}
+              className={styles.media}
+            />
+            <ZoomImage
+              src="/img/cashflow-globe.jpg"
+              alt="Shipping map: every order shipped, drawn as an arc on a globe"
+              width={1920}
+              height={1080}
+              className={styles.media}
+            />
           </div>
 
           <div className={styles.section}>
             <span className={styles.sectionTitle}>how it&apos;s built</span>
             <ZoomImage
-              src="/img/cashflow-architecture-v2.png"
+              src="/img/cashflow-architecture-v3.png"
               alt="Architecture: Gmail sale emails go through Google Pub/Sub to parallel Go workers, with a retry on failure, then into the Spring Boot API, which stores orders in PostgreSQL, caches stats in Redis and serves the React dashboard"
               width={2828}
               height={1352}
@@ -174,6 +204,21 @@ export default function CashflowTrackerWriteUp() {
             </ul>
 
             <div className={styles.body}>
+              <p>
+                <strong>What the numbers mean.</strong> The speedup is a
+                localhost, single-client, sequential measurement with no
+                concurrent writes (
+                <a
+                  href="https://github.com/freddyp3/cashflow-tracker/blob/main/docs/benchmark.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  docs/benchmark.md
+                </a>
+                ). Cache entries are evicted on every order and product write,
+                so the UI never shows stale totals; the cost is that the first
+                stats request after a write pays the uncached price.
+              </p>
               <p>
                 <strong>How I test it.</strong>{" "}
                 <code className={styles.code}>./scripts/verify.sh</code> runs

@@ -90,7 +90,7 @@
     }
   },
   "email-synced-cashflow-tracker": {
-    "/img/cashflow-home.png": {
+    "/img/cashflow-home-v2.png": {
       "top": "5%",
       "left": "0%",
       "width": "360px",
@@ -104,14 +104,14 @@
       "rotate": 0,
       "z": 2
     },
-    "/img/cashflow-demo-card.mp4": {
+    "/img/cashflow-demo-card-v2.mp4": {
       "top": "10%",
       "right": "0%",
       "width": "360px",
       "rotate": 0,
       "z": 3
     },
-    "/img/cashflow-architecture-v2.png": {
+    "/img/cashflow-architecture-v3.png": {
       "bottom": "10%",
       "left": "0%",
       "width": "360px",
@@ -145,6 +145,36 @@
       "bottom": "10%",
       "left": "5%",
       "width": "250px",
+      "rotate": 0,
+      "z": 4
+    }
+  },
+  "youtube-shorts-ai-copilot": {
+    "/img/youtube-shorts-landing.jpg": {
+      "top": "5%",
+      "left": "0%",
+      "width": "360px",
+      "rotate": 0,
+      "z": 1
+    },
+    "/img/youtube-shorts-report.png": {
+      "bottom": "5%",
+      "right": "0%",
+      "width": "330px",
+      "rotate": 0,
+      "z": 2
+    },
+    "/img/youtube-shorts-room.mp4": {
+      "top": "10%",
+      "right": "0%",
+      "width": "360px",
+      "rotate": 0,
+      "z": 3
+    },
+    "/img/youtube-shorts-architecture-v3.png": {
+      "bottom": "10%",
+      "left": "0%",
+      "width": "360px",
       "rotate": 0,
       "z": 4
     }

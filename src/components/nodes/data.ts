@@ -104,10 +104,8 @@ export const LAYOUT_NUDGE: Record<string, [number, number]> = {
 const existingImages = new Set([
   "/img/aem.png",
   "/img/apex-fsd.jpg",
-  "/img/cashflow-demo.mp4",
-  "/img/cashflow-home.png",
+  "/img/cashflow-card-v2.png",
   "/img/cashflow-tiktok-stats.png",
-  "/img/cashflow.png",
   "/img/ellustros.png",
   "/img/fredrik-1.jpeg",
   "/img/fredrik-3.png",
@@ -121,7 +119,7 @@ const existingImages = new Set([
   "/img/scheming.jpg",
   "/img/ubc.png",
   "/img/utg.png",
-  "/img/youtube-shorts-architecture-v2.png",
+  "/img/youtube-shorts-landing.jpg",
 ]);
 
 /* ------------------------------------------------------------------ */
@@ -247,7 +245,7 @@ const hackathonSubtitles: Record<string, string> = {
 };
 const projectSubtitles: Record<string, string> = {
   "email-synced-cashflow-tracker": "Resale business backend",
-  "youtube-shorts-ai-copilot": "46.7M views, 37.7K subs",
+  "youtube-shorts-ai-copilot": "46.7M views, 37.6K subs",
   "premier-predictor": "Match outcome model",
   "java-oop-quiz-application": "Desktop app",
   "vital-sense-radar": "Wi-Fi sensing hardware",
@@ -258,7 +256,7 @@ const projectSubtitles: Record<string, string> = {
 // map caption for projects: each one's main stack
 const projectStacks: Record<string, string> = {
   "email-synced-cashflow-tracker": "Java, Go, Redis",
-  "youtube-shorts-ai-copilot": "Gemini API, MCP",
+  "youtube-shorts-ai-copilot": "Gemini API, MCP, AI agents",
   "chelsea-fc-play-predictor": "scikit-learn, PostgreSQL",
   "vital-sense-radar": "ESP32, Wi-Fi CSI",
 };
@@ -276,16 +274,19 @@ const RESUME_PROJECT_IDS = [
 const cashflowMedia: NodeMedia[] = [
   {
     type: "video",
-    src: "/img/cashflow-demo-card.mp4",
-    full: "/img/cashflow-demo.mp4",
+    src: "/img/cashflow-demo-card-v2.mp4",
+    full: "/img/cashflow-demo-v2.mp4",
   },
-  { type: "image", src: "/img/cashflow-home.png" },
+  { type: "image", src: "/img/cashflow-home-v2.png" },
   { type: "image", src: "/img/cashflow-tiktok-stats.png" },
-  { type: "image", src: "/img/cashflow-architecture-v2.png" },
+  { type: "image", src: "/img/cashflow-architecture-v3.png" },
 ];
 
 const youtubeShortsMedia: NodeMedia[] = [
-  { type: "image", src: "/img/youtube-shorts-architecture-v2.png" },
+  { type: "image", src: "/img/youtube-shorts-landing.jpg" },
+  { type: "image", src: "/img/youtube-shorts-report.png" },
+  { type: "video", src: "/img/youtube-shorts-room.mp4" },
+  { type: "image", src: "/img/youtube-shorts-architecture-v3.png" },
 ];
 
 // node-id -> full write-up shown as "Read more" under the panel body
