@@ -277,7 +277,7 @@ const cashflowMedia: NodeMedia[] = [
     full: "/img/cashflow-demo-v2.mp4",
   },
   { type: "image", src: "/img/cashflow-home-v2.png" },
-  { type: "image", src: "/img/cashflow-tiktok-intro.jpg" },
+  { type: "video", src: "/img/cashflow-globe-spin.mp4" },
   { type: "image", src: "/img/cashflow-architecture-v3.png" },
 ];
 

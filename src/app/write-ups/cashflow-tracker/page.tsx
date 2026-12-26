@@ -2,6 +2,7 @@ import DemoVideo from "@/components/DemoVideo";
 import SiteNav from "@/components/SiteNav";
 import { TabIcon } from "@/components/nodes/shapes";
 import styles from "@/components/writeup/writeup.module.css";
+import LoopClip from "@/components/writeup/LoopClip";
 import ZoomImage from "@/components/writeup/ZoomImage";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -79,14 +80,6 @@ export default function CashflowTrackerWriteUp() {
               way to track profits than on paper.
             </p>
 
-            <ZoomImage
-              src="/img/cashflow-tiktok-intro.jpg"
-              alt="Six of my TikToks with their view counts, from 208.8K to 436K"
-              width={1920}
-              height={620}
-              className={styles.media}
-            />
-
             <p>So I created this.</p>
 
             <DemoVideo
@@ -156,11 +149,12 @@ export default function CashflowTrackerWriteUp() {
               height={1080}
               className={styles.media}
             />
-            <ZoomImage
-              src="/img/cashflow-globe.jpg"
-              alt="Shipping map: every order shipped, drawn as an arc on a globe"
-              width={1920}
-              height={1080}
+            <LoopClip
+              src="/img/cashflow-globe-spin.mp4"
+              poster="/img/posters/cashflow-globe-spin.webp"
+              label="Shipping globe turning, with every order shipped drawn as an arc from Vancouver"
+              width={1200}
+              height={900}
               className={styles.media}
             />
           </div>

@@ -97,12 +97,12 @@
       "rotate": 0,
       "z": 1
     },
-    "/img/cashflow-tiktok-intro.jpg": {
-      "bottom": "5%",
-      "right": "5%",
-      "width": "330px",
+    "/img/cashflow-globe-spin.mp4": {
+      "bottom": "6%",
+      "right": "2%",
+      "width": "250px",
       "rotate": 0,
-      "z": 2
+      "z": 5
     },
     "/img/cashflow-demo-card-v2.mp4": {
       "top": "10%",
